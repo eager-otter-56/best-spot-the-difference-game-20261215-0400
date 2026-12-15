@@ -1,23 +1,24 @@
-// Panel rendering: paints each scene variant into an offscreen canvas,
-// frames it, and draws the magnifier lens over the live picture.
+// Exhibit rendering: paints each diorama variant into an offscreen canvas,
+// mounts it in a brass museum frame with an engraved plaque, and draws the
+// magnifier lens over the live picture.
+import { paintArcticStation } from './diorama-arctic.js';
+import { paintLighthouseIsland } from './diorama-lighthouse.js';
+import { paintOasisTown } from './diorama-oasis.js';
+import { paintMountainShrine } from './diorama-shrine.js';
+import { paintSkyGarden } from './diorama-skygarden.js';
 import { PANEL, PANEL_LEFT_X, PANEL_RIGHT_X, PANEL_Y } from './layout.js';
-import { disc, label, ring, roundBox } from './paint-kit.js';
-import { paintAquariumTank } from './scenes-aquarium.js';
-import { paintCableCarStation } from './scenes-cablecar.js';
-import { paintGreenhouse } from './scenes-greenhouse.js';
-import { paintHarborMarket } from './scenes-harbor.js';
-import { paintObservatory } from './scenes-observatory.js';
+import { disc, displayLabel, line, ring, roundBox } from './paint-kit.js';
 
 const PAINTERS = {
-  harbor: paintHarborMarket,
-  aquarium: paintAquariumTank,
-  cablecar: paintCableCarStation,
-  greenhouse: paintGreenhouse,
-  observatory: paintObservatory,
+  lighthouse: paintLighthouseIsland,
+  shrine: paintMountainShrine,
+  oasis: paintOasisTown,
+  arctic: paintArcticStation,
+  skygarden: paintSkyGarden,
 };
 
 export function paintScene(ctx, sceneId, variant, t) {
-  (PAINTERS[sceneId] || paintHarborMarket)(ctx, variant, t);
+  (PAINTERS[sceneId] || paintLighthouseIsland)(ctx, variant, t);
 }
 
 function makeCanvas() {
@@ -33,7 +34,7 @@ export class PanelRenderer {
     this.right = makeCanvas();
   }
 
-  /** Paint both variants and blit them with frames. shakeX offsets both. */
+  /** Paint both variants and mount them in frames. shakeX offsets both. */
   draw(ctx, sceneId, t, shakeX = 0) {
     paintScene(this.left.getContext('2d'), sceneId, 0, t);
     paintScene(this.right.getContext('2d'), sceneId, 1, t);
@@ -42,21 +43,72 @@ export class PanelRenderer {
   }
 
   blit(ctx, source, x, tag) {
+    // walnut mount + brass inner frame, like a museum vitrine
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.4)';
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 6;
-    roundBox(ctx, x - 6, PANEL_Y - 6, PANEL + 12, PANEL + 12, 18, '#fff8e7');
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 8;
+    roundBox(ctx, x - 9, PANEL_Y - 9, PANEL + 18, PANEL + 18, 14, '#2a1f16');
     ctx.restore();
+    ctx.strokeStyle = '#c9a227';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x - 9, PANEL_Y - 9, PANEL + 18, PANEL + 18, 14);
+    ctx.stroke();
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(x, PANEL_Y, PANEL, PANEL, 12);
+    ctx.roundRect(x, PANEL_Y, PANEL, PANEL, 8);
     ctx.clip();
     ctx.drawImage(source, x, PANEL_Y);
+    // glass sheen across the vitrine
+    const sheen = ctx.createLinearGradient(x, PANEL_Y, x + PANEL, PANEL_Y + PANEL);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.10)');
+    sheen.addColorStop(0.35, 'rgba(255,255,255,0)');
+    sheen.addColorStop(1, 'rgba(0,0,0,0.12)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(x, PANEL_Y, PANEL, PANEL);
     ctx.restore();
-    // corner tag so the pair reads as two pictures at a glance
-    roundBox(ctx, x + 12, PANEL_Y + 12, 118, 30, 15, 'rgba(23,50,74,0.82)');
-    label(ctx, tag, x + 71, PANEL_Y + 28, 16, '#ffd23f', 'center', 900);
+    ctx.strokeStyle = 'rgba(201,162,39,0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, PANEL_Y, PANEL, PANEL, 8);
+    ctx.stroke();
+    // brass corner brackets with screws, like a screwed-down exhibit case
+    for (const [cx, cy, sx, sy] of [
+      [x - 9, PANEL_Y - 9, 1, 1], [x + PANEL + 9, PANEL_Y - 9, -1, 1],
+      [x - 9, PANEL_Y + PANEL + 9, 1, -1], [x + PANEL + 9, PANEL_Y + PANEL + 9, -1, -1],
+    ]) {
+      ctx.strokeStyle = '#c9a227';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'square';
+      ctx.beginPath();
+      ctx.moveTo(cx + sx * 44, cy);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy + sy * 44);
+      ctx.stroke();
+      disc(ctx, cx + sx * 30, cy, 4.4, '#8a6d1f');
+      disc(ctx, cx, cy + sy * 30, 4.4, '#8a6d1f');
+      line(ctx, cx + sx * 27, cy + 2, cx + sx * 33, cy - 2, '#5e4a10', 1.8);
+      line(ctx, cx - 2, cy + sy * 33, cx + 2, cy + sy * 27, '#5e4a10', 1.8);
+    }
+    // engraved brass plaque, bottom centre of the frame
+    const plaqueW = tag === 'ORIGINAL' ? 168 : 112;
+    const px = x + PANEL / 2 - plaqueW / 2;
+    const py = PANEL_Y + PANEL - 40;
+    const brass = ctx.createLinearGradient(px, py, px, py + 30);
+    brass.addColorStop(0, '#e8c268');
+    brass.addColorStop(0.5, '#c9a227');
+    brass.addColorStop(1, '#9a7a1c');
+    roundBox(ctx, px, py, plaqueW, 30, 6, brass);
+    ctx.strokeStyle = '#6e5510';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(px, py, plaqueW, 30, 6);
+    ctx.stroke();
+    for (const sx of [px + 10, px + plaqueW - 10]) {
+      disc(ctx, sx, py + 15, 3, '#6e5510');
+    }
+    displayLabel(ctx, tag.split('').join(' '), x + PANEL / 2, py + 16, 17, '#2a1f16');
   }
 
   /** Circular magnifier centred on stage point (mx, my), zooming that panel. */
@@ -68,9 +120,9 @@ export class PanelRenderer {
     const py = my - PANEL_Y;
     if (px < 0 || px > PANEL || py < 0 || py > PANEL) return;
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
     ctx.shadowBlur = 16;
-    disc(ctx, mx, my, radius + 7, '#17324a');
+    disc(ctx, mx, my, radius + 8, '#2a1f16');
     ctx.restore();
     ctx.save();
     ctx.beginPath();
@@ -80,21 +132,22 @@ export class PanelRenderer {
     ctx.drawImage(source, px - src / 2, py - src / 2, src, src,
       mx - radius, my - radius, radius * 2, radius * 2);
     ctx.restore();
-    ring(ctx, mx, my, radius + 3, '#ffd23f', 5);
-    // handle
-    ctx.strokeStyle = '#17324a';
-    ctx.lineWidth = 17;
+    ring(ctx, mx, my, radius + 4, '#c9a227', 6);
+    ring(ctx, mx, my, radius + 8, '#6e5510', 2);
+    // turned-wood handle
+    ctx.strokeStyle = '#2a1f16';
+    ctx.lineWidth = 18;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(mx + radius * 0.72, my + radius * 0.72);
-    ctx.lineTo(mx + radius * 1.12, my + radius * 1.12);
+    ctx.lineTo(mx + radius * 1.14, my + radius * 1.14);
     ctx.stroke();
-    ctx.strokeStyle = '#e63b5f';
+    ctx.strokeStyle = '#7a4a26';
     ctx.lineWidth = 11;
     ctx.beginPath();
     ctx.moveTo(mx + radius * 0.78, my + radius * 0.78);
-    ctx.lineTo(mx + radius * 1.12, my + radius * 1.12);
+    ctx.lineTo(mx + radius * 1.14, my + radius * 1.14);
     ctx.stroke();
-    label(ctx, `${zoom.toFixed(1)}x`, mx, my - radius - 16, 17, '#ffd23f', 'center', 900);
+    displayLabel(ctx, `${zoom.toFixed(1)}x`, mx, my - radius - 18, 19, '#e8c268');
   }
 }

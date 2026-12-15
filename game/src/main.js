@@ -1,4 +1,4 @@
-// Lantern Echoes — bootstrap, main loop, screen flow and screenshot modes.
+// The Miniature Atlas — bootstrap, main loop, screen flow and screenshot modes.
 // ?shot=cover|hint|select|clear renders one deterministic frozen frame.
 import { playClear, playClick, playFail, playFound, playHint, playWrong } from './audio.js';
 import { SCENES } from './differences.js';
@@ -6,7 +6,7 @@ import { clickPanel, createGame, currentScene, startScene, tick, useHint } from 
 import {
   bottomButtons, drawBackdrop, drawBottomBar, drawClearOverlay, drawFailOverlay,
   drawFoundRings, drawHintPulse, drawPopups, drawSceneSelect, drawTopHud,
-  drawWrongMarks, overlayButtons,
+  drawWrongMarks, overlayButtons, selectRects,
 } from './hud.js';
 import { bindInput, hitRect } from './input.js';
 import { BOTTOM_Y, PANEL_LEFT_X, PANEL_RIGHT_X, PANEL_Y, panelAtPoint } from './layout.js';
@@ -80,8 +80,7 @@ function pressPanel(point) {
 function onPress(point) {
   if (frozen) return;
   if (state.screen === 'select') {
-    SCENES.forEach((scene, i) => {
-      const rect = { x: 30 + i * 244, y: 210, w: 244, h: 404 };
+    selectRects().forEach((rect, i) => {
       if (hitRect(point, rect) && i < state.unlocked) beginScene(i);
     });
     return;
@@ -103,7 +102,7 @@ function onPress(point) {
   }
   // scene chips along the bottom
   for (let i = 0; i < SCENES.length; i++) {
-    const rect = { x: 24 + i * 162, y: BOTTOM_Y + 10, w: 150, h: 60 };
+    const rect = { x: 24 + i * 162, y: BOTTOM_Y + 12, w: 150, h: 64 };
     if (hitRect(point, rect) && i < state.unlocked && i !== state.sceneIndex) {
       beginScene(i);
       return;
@@ -153,7 +152,7 @@ function setupShot(name) {
   frozen = true;
   if (name === 'cover') {
     startScene(state, 0);
-    state.found = [0, 1, 3, 6];
+    state.found = [0, 1, 2, 5];
     state.score = 1450;
     state.combo = 2;
     state.comboTimer = 5;
@@ -162,41 +161,41 @@ function setupShot(name) {
     state.hintsUsed = 1;
     state.stars = [2, 0, 0, 0, 0];
     state.unlocked = 2;
-    freshIndex = 6;
+    freshIndex = 5;
     freshAge = 0.22;
-    addPopup(PANEL_LEFT_X + 300, PANEL_Y + 238, '+200  COMBO x2', '#ffd23f', 30);
+    addPopup(PANEL_LEFT_X + 330, PANEL_Y + 196, '+200  COMBO x2', '#ffd23f', 30);
     popups[0].age = 0.3;
   } else if (name === 'hint') {
-    startScene(state, 1);
-    state.found = [0, 1, 5];
+    startScene(state, 3);
+    state.found = [0, 1, 4];
     state.score = 980;
     state.mistakes = 1;
     state.timeLeft = 17;
     state.hintsLeft = 2;
     state.hintsUsed = 1;
-    state.hintIndex = 7;
+    state.hintIndex = 2;
     state.hintTimer = 3;
-    state.stars = [3, 1, 0, 0, 0];
-    state.unlocked = 3;
+    state.stars = [3, 2, 1, 0, 0];
+    state.unlocked = 4;
     lensOn = true;
-    mouse = { x: PANEL_RIGHT_X + 330, y: PANEL_Y + 300 };
-    freshIndex = 5;
+    mouse = { x: PANEL_RIGHT_X + 300, y: PANEL_Y + 226 };
+    freshIndex = 4;
     freshAge = 0.3;
   } else if (name === 'select') {
     state.screen = 'select';
     state.stars = [3, 2, 1, 0, 0];
     state.unlocked = 4;
   } else if (name === 'clear') {
-    startScene(state, 3);
+    startScene(state, 4);
     state.found = currentScene(state).differences.map((_, i) => i);
     state.mistakes = 0;
     state.hintsUsed = 0;
     state.hintsLeft = 3;
     state.timeLeft = 64;
-    state.score = 3850;
-    state.lastBreakdown = { base: 2600, timeBonus: 640, cleanBonus: 500, hintBonus: 300, total: 4040, stars: 3 };
-    state.score = 4040;
-    state.stars = [3, 2, 2, 3, 0];
+    state.score = 3200;
+    state.lastBreakdown = { base: 3200, timeBonus: 640, cleanBonus: 500, hintBonus: 300, total: 4640, stars: 3 };
+    state.score = 4640;
+    state.stars = [3, 2, 2, 3, 3];
     state.unlocked = 5;
     state.screen = 'cleared';
   }

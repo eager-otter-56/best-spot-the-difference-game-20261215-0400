@@ -71,6 +71,15 @@ export function label(ctx, text, x, y, size, fill, align = 'center', weight = 80
   ctx.fillText(text, x, y);
 }
 
+/** Museum display lettering: serif face for titles and brass plaques. */
+export function displayLabel(ctx, text, x, y, size, fill, align = 'center', weight = 700) {
+  ctx.fillStyle = fill;
+  ctx.font = `${weight} ${size}px Georgia, "Times New Roman", serif`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y);
+}
+
 /** A hanging shop sign: board, border, one or two lines of text. */
 export function signBoard(ctx, x, y, w, h, board, edge, lines) {
   roundBox(ctx, x - w / 2, y - h / 2, w, h, 8, board);

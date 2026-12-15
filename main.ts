@@ -1,4 +1,4 @@
-// Lantern Echoes — hand-in program (Node 22, standard library only).
+// The Miniature Atlas — hand-in program (Node 22, standard library only).
 //
 // The game is the game/ folder beside this file: plain static files a desktop
 // browser loads offline. This program copies game/ and screenshots/ into the
@@ -78,6 +78,6 @@ const caps: DossierCaps = {
 const dossier = buildDossier(output, caps);
 writeFileSync(join(output, 'dossier.json'), dossier);
 console.log(
-  `Lantern Echoes: copied ${gameFiles} game files and ${shots} screenshots, ` +
+  `The Miniature Atlas: copied ${gameFiles} game files and ${shots} screenshots, ` +
   `dossier.json ${dossier.length} bytes -> ${output}`,
 );
