@@ -1,24 +1,24 @@
-// Exhibit rendering: paints each diorama variant into an offscreen canvas,
+// Exhibit rendering: paints each painted variant into an offscreen canvas,
 // mounts it in a brass museum frame with an engraved plaque, and draws the
 // magnifier lens over the live picture.
-import { paintArcticStation } from './diorama-arctic.js';
-import { paintLighthouseIsland } from './diorama-lighthouse.js';
-import { paintOasisTown } from './diorama-oasis.js';
-import { paintMountainShrine } from './diorama-shrine.js';
-import { paintSkyGarden } from './diorama-skygarden.js';
+import { paintFestivalStreet } from './scene-festival.js';
+import { paintHarborTown } from './scene-harbor.js';
+import { paintIslandObservatory } from './scene-observatory.js';
+import { paintRiversideVillage } from './scene-riverside.js';
+import { paintMountainShrine } from './scene-shrine.js';
 import { PANEL, PANEL_LEFT_X, PANEL_RIGHT_X, PANEL_Y } from './layout.js';
 import { disc, displayLabel, line, ring, roundBox } from './paint-kit.js';
 
 const PAINTERS = {
-  lighthouse: paintLighthouseIsland,
+  harbor: paintHarborTown,
   shrine: paintMountainShrine,
-  oasis: paintOasisTown,
-  arctic: paintArcticStation,
-  skygarden: paintSkyGarden,
+  festival: paintFestivalStreet,
+  riverside: paintRiversideVillage,
+  observatory: paintIslandObservatory,
 };
 
 export function paintScene(ctx, sceneId, variant, t) {
-  (PAINTERS[sceneId] || paintLighthouseIsland)(ctx, variant, t);
+  (PAINTERS[sceneId] || paintHarborTown)(ctx, variant, t);
 }
 
 function makeCanvas() {

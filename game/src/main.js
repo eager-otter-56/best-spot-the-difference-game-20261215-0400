@@ -1,4 +1,4 @@
-// The Miniature Atlas — bootstrap, main loop, screen flow and screenshot modes.
+// The Painted Atlas — bootstrap, main loop, screen flow and screenshot modes.
 // ?shot=cover|hint|select|clear renders one deterministic frozen frame.
 import { playClear, playClick, playFail, playFound, playHint, playWrong } from './audio.js';
 import { SCENES } from './differences.js';
@@ -167,7 +167,7 @@ function setupShot(name) {
     popups[0].age = 0.3;
   } else if (name === 'hint') {
     startScene(state, 3);
-    state.found = [0, 1, 4];
+    state.found = [0, 1, 3];
     state.score = 980;
     state.mistakes = 1;
     state.timeLeft = 17;
@@ -178,8 +178,8 @@ function setupShot(name) {
     state.stars = [3, 2, 1, 0, 0];
     state.unlocked = 4;
     lensOn = true;
-    mouse = { x: PANEL_RIGHT_X + 300, y: PANEL_Y + 226 };
-    freshIndex = 4;
+    mouse = { x: PANEL_RIGHT_X + 296, y: PANEL_Y + 420 };
+    freshIndex = 3;
     freshAge = 0.3;
   } else if (name === 'select') {
     state.screen = 'select';

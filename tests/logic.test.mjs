@@ -1,4 +1,4 @@
-// Logic tests for The Miniature Atlas: run with `node tests/logic.test.mjs`.
+// Logic tests for The Woodblock Atlas: run with `node tests/logic.test.mjs`.
 import assert from 'node:assert/strict';
 import { SCENES, differenceAt, pickHint } from '../game/src/differences.js';
 import {

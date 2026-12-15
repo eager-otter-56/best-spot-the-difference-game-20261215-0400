@@ -385,7 +385,7 @@ export function drawTopHud(ctx, state, t) {
   ctx.translate(178, 38);
   ctx.rotate(-0.012);
   brassPlate(ctx, -160, -27, 320, 54);
-  displayLabel(ctx, 'THE MINIATURE ATLAS', 0, 1, 22.5, '#33270a');
+  displayLabel(ctx, 'THE PAINTED ATLAS', 0, 1, 22.5, '#33270a');
   ctx.restore();
   // exhibit tag pinned under the plate
   ctx.save();
@@ -646,11 +646,11 @@ export function drawSceneSelect(ctx, state, paintScene, t) {
   compassRose(ctx, 1158, 128, 46);
   compassRose(ctx, 122, 672, 34);
 
-  displayLabel(ctx, 'THE MINIATURE ATLAS', STAGE_W / 2, 76, 52, '#33270a');
+  displayLabel(ctx, 'THE PAINTED ATLAS', STAGE_W / 2, 76, 52, '#33270a');
   line(ctx, 380, 106, 900, 106, '#8a6d3a', 2.4);
   disc(ctx, 368, 106, 4, '#8a6d3a');
   disc(ctx, 912, 106, 4, '#8a6d3a');
-  label(ctx, 'five floating dioramas, each exhibited twice — click every quiet change you catch',
+  label(ctx, 'five painted exhibits, each shown twice — click every quiet change you catch',
     STAGE_W / 2, 132, 19.5, '#5a4626', 'center', 700);
   const totalStars = state.stars.reduce((a, b) => a + b, 0);
   waxSeal(ctx, 150, 96, 34, WAX_RED);
