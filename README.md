@@ -1,6 +1,6 @@
 # The Painted Atlas
 
-*Five painted exhibits, each shown twice — click every quiet change.*
+*Five painted exhibits, each shown twice — find every change to restore the echo.*
 
 A cartographer's desk of painterly illustrations that runs in a desktop
 browser from static files. Each exhibit is a procedurally painted scene —
@@ -9,7 +9,10 @@ reflective water and glowing lanterns — shown as an **ORIGINAL** and
 its **ECHO** in brass vitrines side by side. Somewhere between the two, 9 to
 12 things quietly changed: a lighthouse beam goes out, a torii banner is
 repainted, a cat leaves a rooftop, the moon changes its phase. Click a
-change in either exhibit to ring it with a numbered badge on both.
+change in either exhibit to ring it with a numbered badge on both — and
+watch that spot on the ECHO fade back to its original form in a wash of
+gold. Progress is visible in the painting itself: the beam relights, the
+roof regains its colour, the cat comes home.
 
 The desk itself is part of the game: REMAINING is a brass gauge dial, found
 changes are wax-seal stamps on a perforated ticket, time falls through an
@@ -19,18 +22,23 @@ earns a stamped certificate of survey.
 ## How to play
 
 - **Click** a difference in either panel. Found changes get numbered twin
-  rings, a score popup and a sparkle.
+  rings, a score popup, and the ECHO spot restores to the original.
 - **REMAINING** counts what is still hiding. Find them all before the
   hourglass runs out.
 - **Combo**: finds within 7 seconds of each other multiply your points
   (x2, x3, ...). A wrong click costs 5 seconds and breaks the combo.
 - **H** or the HINT tag pulses one unfound change on both panels
   (3 per exhibit, -150 points each).
-- **M** or the LENS tag toggles a 1.9x magnifier that follows the mouse.
+- **M** or the LENS tag toggles a 1.9x past-view lens that follows the
+  mouse: over the ECHO it reveals the ORIGINAL painting beneath.
 - **1-5** jump to an exhibit, **R** restarts, **Esc** returns to the route map.
 - Clearing an exhibit awards 1-3 stars (time left, mistakes, hints) and
   unlocks the next. The certificate breaks down base, time, no-mistake and
-  no-hint bonuses.
+  no-hint bonuses, and pastes in a fragment from the traveller's journal.
+- **Daily Exhibit**: the brass plaque on the route map opens a date-seeded
+  page — one exhibit, seven of its changes chosen by the calendar, a new
+  page every day. The **Casebook** keeps the record: stars, restored
+  counts and the diary fragment each cleared exhibit unlocks.
 
 ## Exhibits
 

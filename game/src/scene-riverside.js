@@ -36,8 +36,9 @@ function duck(ctx, x, y, s = 1) {
   disc(ctx, x + 23 * s, y - 17 * s, 2.2 * s, '#23202b');
 }
 
-export function paintRiversideVillage(ctx, variant, t) {
+export function paintRiversideVillage(ctx, variant, t, restored) {
   const echo = variant === 1;
+  const ch = (i) => echo && !(restored && restored.has(i));
   void t;
   // rain-grey sky, veiled sun, mist clouds
   sky(ctx, [[0, '#546a84'], [0.45, '#8ba0b2'], [0.72, '#bcc4b2'], [1, '#cdd2ba']], 600);
@@ -59,12 +60,12 @@ export function paintRiversideVillage(ctx, variant, t) {
   pine(ctx, 36, 314, 0.64, '#2c4a3a', { seed: 83 });
   // village houses along the far bank, wet roofs, lit windows
   house(ctx, 118, 310, 130, 134, {
-    roof: echo ? PINE : '#3d4a63', wall: '#e8d5a8',
+    roof: ch(3) ? PINE : '#3d4a63', wall: '#e8d5a8',
     windows: [2, 1, 2], noren: VERMILION, seed: 84,
   });
   house(ctx, 326, 314, 166, 156, {
     roof: '#5a3a4a', wall: '#f0dfba',
-    windows: [3, 2, echo ? 0 : 6], noren: INDIGO, seed: 85, sign: 'INN 旅籠',
+    windows: [3, 2, ch(10) ? 0 : 6], noren: INDIGO, seed: 85, sign: 'INN 旅籠',
   });
   house(ctx, 478, 308, 126, 122, {
     roof: '#3d4a63', wall: '#e3cfa2', windows: [2, 1, 2], noren: PINE, seed: 86,
@@ -74,7 +75,7 @@ export function paintRiversideVillage(ctx, variant, t) {
   ctx.fillRect(412, 236, 96, 10);
   ctx.fillStyle = 'rgba(255,255,255,0.25)';
   ctx.fillRect(412, 236, 96, 3);
-  if (echo) cat(ctx, 452, 238, 0.85, '#2e3440');
+  if (ch(7)) cat(ctx, 452, 238, 0.85, '#2e3440');
   else barrel(ctx, 452, 242, 0.70, '#5a3a22');
   // far bank grass strip
   const bank = ctx.createLinearGradient(0, 300, 0, 346);
@@ -84,7 +85,7 @@ export function paintRiversideVillage(ctx, variant, t) {
   ctx.fillRect(0, 300, 600, 44);
   grassBand(ctx, 304, 340, 87);
   // willow on the left bank — vanished in the echo
-  if (!echo) willow(ctx, 74, 478, 1.10);
+  if (!ch(6)) willow(ctx, 74, 478, 1.10);
   else {
     for (const x of [44, 66, 92, 112]) {
       line(ctx, x, 478, x - 6, 422, '#4a7a52', 4);
@@ -178,15 +179,15 @@ export function paintRiversideVillage(ctx, variant, t) {
     disc(ctx, x, deckY(x) - 43, 5.6, OCHRE);
   }
   // figures crossing with umbrellas; one repainted, one extra in the echo
-  bridgeFigure(ctx, 238, deckY(238) + 4, 0.92, INDIGO, echo ? OCHRE : VERMILION);
-  if (echo) bridgeFigure(ctx, 386, deckY(386) + 4, 0.92, PINE, '#7a3b8f');
+  bridgeFigure(ctx, 238, deckY(238) + 4, 0.92, INDIGO, ch(0) ? OCHRE : VERMILION);
+  if (ch(1)) bridgeFigure(ctx, 386, deckY(386) + 4, 0.92, PINE, '#7a3b8f');
   bridgeFigure(ctx, 140, deckY(140) + 4, 0.84, '#7a3b8f', INDIGO);
   bridgeFigure(ctx, 486, deckY(486) + 4, 0.86, VERMILION, PINE);
   // bridge sign at the right end
   line(ctx, 508, 432, 508, 354, '#4a3421', 6);
-  sign(ctx, 500, 368, 116, 44, echo ? 'BRIDGE 3' : 'BRIDGE 7', { size: 21 });
+  sign(ctx, 500, 368, 116, 44, ch(4) ? 'BRIDGE 3' : 'BRIDGE 7', { size: 21 });
   // inn banner on the left bank (flips in the echo)
-  banner(ctx, 150, 514, 156, echo ? VERMILION : INDIGO, echo ? -1 : 1, '宿');
+  banner(ctx, 150, 514, 156, ch(8) ? VERMILION : INDIGO, ch(8) ? -1 : 1, '宿');
   // river boat under the bridge, cover repainted in the echo
   ellipse(ctx, 300, 560, 104, 10, 'rgba(238,248,255,0.35)');
   const hullG = ctx.createLinearGradient(206, 522, 392, 558);
@@ -209,7 +210,7 @@ export function paintRiversideVillage(ctx, variant, t) {
     ctx.stroke();
   }
   line(ctx, 204, 522, 394, 522, OCHRE, 5);
-  const cover = echo ? VERMILION : '#c9b083';
+  const cover = ch(2) ? VERMILION : '#c9b083';
   const coverG = ctx.createLinearGradient(238, 458, 364, 522);
   coverG.addColorStop(0, shade(cover, 0.28));
   coverG.addColorStop(0.55, cover);
@@ -239,7 +240,7 @@ export function paintRiversideVillage(ctx, variant, t) {
   lantern(ctx, 222, 500, 15, '#f2b134', true, '舟');
   // ducks; one paddles in only in the echo
   duck(ctx, 470, 552);
-  if (echo) duck(ctx, 138, 532);
+  if (ch(9)) duck(ctx, 138, 532);
   // near banks with grass, lantern, crates, figures
   const bankShape = (pts) => {
     const g = ctx.createLinearGradient(0, 492, 0, 600);
@@ -255,7 +256,7 @@ export function paintRiversideVillage(ctx, variant, t) {
   bankShape([[0, 600], [0, 512], [90, 498], [176, 522], [216, 556], [242, 600]]);
   bankShape([[600, 600], [600, 500], [512, 494], [452, 528], [428, 562], [420, 600]]);
   grassBand(ctx, 502, 592, 90);
-  stoneLantern(ctx, 532, 550, 1.02, !echo);
+  stoneLantern(ctx, 532, 550, 1.02, !ch(5));
   stoneLantern(ctx, 64, 396, 0.82, true);
   crate(ctx, 486, 586, 44, '#7a5230');
   barrel(ctx, 96, 582, 0.95);

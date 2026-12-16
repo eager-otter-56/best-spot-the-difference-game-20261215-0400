@@ -50,8 +50,9 @@ function foxStatue(ctx, x, y, s, bib = VERMILION) {
   disc(ctx, x, y - 52 * s, 3.4 * s, OCHRE);
 }
 
-export function paintMountainShrine(ctx, variant, t) {
+export function paintMountainShrine(ctx, variant, t, restored) {
   const echo = variant === 1;
+  const ch = (i) => echo && !(restored && restored.has(i));
   void t;
   // pale winter sky, veiled sun, soft clouds
   sky(ctx, [[0, '#93aec9'], [0.42, '#ccd6d2'], [0.68, '#efe0bd'], [1, '#f3e5c3']], 600);
@@ -73,7 +74,7 @@ export function paintMountainShrine(ctx, variant, t) {
     roof: '#3d4a63', wall: '#e8d5a8', windows: [4, 1, 4], noren: VERMILION, seed: 62, snow: true,
   });
   // bronze bell under the left eave — only in the echo
-  if (echo) {
+  if (ch(1)) {
     line(ctx, 176, 176, 176, 196, '#4a3421', 4);
     const bellG = ctx.createLinearGradient(156, 196, 196, 228);
     bellG.addColorStop(0, '#d9a84e');
@@ -100,7 +101,7 @@ export function paintMountainShrine(ctx, variant, t) {
   // shrine flag on the right (flips in the echo)
   line(ctx, 478, 322, 478, 102, '#4a3421', 5);
   disc(ctx, 478, 98, 6, OCHRE);
-  const dir = echo ? -1 : 1;
+  const dir = ch(7) ? -1 : 1;
   const flagG = ctx.createLinearGradient(478, 110, 478 + dir * 54, 144);
   flagG.addColorStop(0, shade(VERMILION, 0.2));
   flagG.addColorStop(1, shade(VERMILION, -0.28));
@@ -138,7 +139,7 @@ export function paintMountainShrine(ctx, variant, t) {
   for (let i = 0; i < 70; i++) disc(ctx, spark() * 600, 436 + spark() * 158, 1.5, 'rgba(255,255,255,0.9)');
   // pines; the great right pine vanishes in the echo
   pine(ctx, 52, 456, 0.92, PINE, { snow: true, seed: 64 });
-  if (!echo) pine(ctx, 478, 444, 1.14, PINE, { snow: true, seed: 65 });
+  if (!ch(3)) pine(ctx, 478, 444, 1.14, PINE, { snow: true, seed: 65 });
   else pine(ctx, 556, 456, 0.68, PINE, { snow: true, seed: 66 });
   pine(ctx, 150, 360, 0.58, '#274b3a', { snow: true, seed: 67 });
   // the great torii: vermilion lacquer with grain and snow on top
@@ -186,7 +187,7 @@ export function paintMountainShrine(ctx, variant, t) {
   label(ctx, '山', tx, 276, 23, CREAM, 'center', 900);
   // hanging banner between the pillars (repainted in the echo)
   line(ctx, tx - 36, 314, tx + 36, 314, '#4a3421', 4);
-  const bannerColor = echo ? INDIGO : '#f7ecd2';
+  const bannerColor = ch(0) ? INDIGO : '#f7ecd2';
   for (let i = 0; i < 3; i++) {
     const px = tx - 31 + i * 21;
     const g = ctx.createLinearGradient(px, 314, px + 21, 314);
@@ -196,9 +197,9 @@ export function paintMountainShrine(ctx, variant, t) {
     ctx.fillStyle = g;
     ctx.fillRect(px, 314, 20, 76);
   }
-  disc(ctx, tx, 344, 17, echo ? CREAM : VERMILION);
-  label(ctx, '祭', tx, 345, 21, echo ? INDIGO : CREAM, 'center', 900);
-  line(ctx, tx - 20, 372, tx + 20, 372, echo ? CREAM : VERMILION, 4);
+  disc(ctx, tx, 344, 17, ch(0) ? CREAM : VERMILION);
+  label(ctx, '祭', tx, 345, 21, ch(0) ? INDIGO : CREAM, 'center', 900);
+  line(ctx, tx - 20, 372, tx + 20, 372, ch(0) ? CREAM : VERMILION, 4);
   // stone steps up the middle, snow on each tread
   for (let i = 0; i < 4; i++) {
     const w = 150 + i * 34;
@@ -218,17 +219,17 @@ export function paintMountainShrine(ctx, variant, t) {
   }
   // step-count sign beside the steps
   line(ctx, 360, 550, 360, 494, '#4a3421', 6);
-  sign(ctx, 360, 500, 124, 44, echo ? '98 STEPS' : '124 STEPS', { size: 21 });
+  sign(ctx, 360, 500, 124, 44, ch(4) ? '98 STEPS' : '124 STEPS', { size: 21 });
   // stone lanterns; the left one is dark in the echo
-  stoneLantern(ctx, 92, 474, 1.04, !echo);
+  stoneLantern(ctx, 92, 474, 1.04, !ch(2));
   stoneLantern(ctx, 508, 474, 1.04, true);
   // fox statues; the echo gains the right-hand one
   foxStatue(ctx, 158, 530, 0.92);
-  if (echo) foxStatue(ctx, 478, 530, 0.92);
+  if (ch(6)) foxStatue(ctx, 478, 530, 0.92);
   else barrel(ctx, 478, 530, 1.02, '#7a5230');
   // frozen pond, lower left (changes colour in the echo)
   const pondG = ctx.createRadialGradient(96, 534, 10, 120, 548, 92);
-  if (echo) { pondG.addColorStop(0, '#a8d2e2'); pondG.addColorStop(1, '#5d97b5'); }
+  if (ch(8)) { pondG.addColorStop(0, '#a8d2e2'); pondG.addColorStop(1, '#5d97b5'); }
   else { pondG.addColorStop(0, '#eef4f2'); pondG.addColorStop(1, '#b9cdd9'); }
   ellipse(ctx, 120, 550, 88, 35, pondG);
   ctx.strokeStyle = 'rgba(255,255,255,0.85)';
@@ -265,7 +266,7 @@ export function paintMountainShrine(ctx, variant, t) {
   disc(ctx, 536, 525, 2.6, '#2c2a33');
   poly(ctx, [[530, 531], [550, 535], [530, 538]], '#e07b2e');
   ellipse(ctx, 530, 543, 15, 4.6, 'rgba(150,170,205,0.6)');
-  const scarf = echo ? PINE : VERMILION;
+  const scarf = ch(5) ? PINE : VERMILION;
   ctx.fillStyle = shade(scarf, -0.08);
   ctx.beginPath();
   ctx.roundRect(511, 543, 38, 11, 5);

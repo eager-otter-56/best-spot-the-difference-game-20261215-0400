@@ -9,8 +9,13 @@ export const COMBO_WINDOW_SECONDS = 7;
 
 export function createGame() {
   return {
-    screen: 'select', // 'select' | 'playing' | 'cleared' | 'failed'
+    screen: 'select', // 'select' | 'playing' | 'cleared' | 'failed' | 'casebook'
     sceneIndex: 0,
+    mode: 'exhibit', // 'exhibit' | 'daily'
+    active: null, // difference indexes in play; null = the whole exhibit
+    daily: null, // { dateKey } while a Daily Exhibit is on the desk
+    dailyCleared: null, // dateKey of the last Daily Exhibit restored
+    timeLimit: 0,
     found: [], // difference indexes, in the order they were found
     score: 0,
     combo: 0,
@@ -32,12 +37,33 @@ export function currentScene(state) {
   return SCENES[state.sceneIndex];
 }
 
+export function activeIndices(state) {
+  return state.active || currentScene(state).differences.map((_, i) => i);
+}
+
+export function activeCount(state) {
+  return activeIndices(state).length;
+}
+
 export function remainingCount(state) {
-  return currentScene(state).differences.length - state.found.length;
+  return activeCount(state) - state.found.length;
+}
+
+/** Difference indexes that must not hit: found, plus any not in play. */
+function excluded(state) {
+  const active = new Set(activeIndices(state));
+  const out = [...state.found];
+  currentScene(state).differences.forEach((_, i) => {
+    if (!active.has(i)) out.push(i);
+  });
+  return out;
 }
 
 export function startScene(state, index) {
   state.sceneIndex = Math.max(0, Math.min(SCENES.length - 1, index));
+  state.mode = 'exhibit';
+  state.active = null;
+  state.daily = null;
   state.screen = 'playing';
   state.found = [];
   state.score = 0;
@@ -48,9 +74,24 @@ export function startScene(state, index) {
   state.hintsUsed = 0;
   state.hintIndex = -1;
   state.hintTimer = 0;
-  state.timeLeft = currentScene(state).timeLimit;
+  state.timeLimit = currentScene(state).timeLimit;
+  state.timeLeft = state.timeLimit;
   state.elapsed = 0;
   state.lastBreakdown = null;
+  return state;
+}
+
+/**
+ * Start today's Daily Exhibit (see daily.js): one exhibit, a seeded
+ * subset of its changes in play, the rest already true to the original.
+ */
+export function startDaily(state, daily) {
+  startScene(state, daily.sceneIndex);
+  state.mode = 'daily';
+  state.active = [...daily.active];
+  state.daily = { dateKey: daily.dateKey };
+  state.timeLimit = daily.timeLimit;
+  state.timeLeft = daily.timeLimit;
   return state;
 }
 
@@ -61,7 +102,7 @@ export function startScene(state, index) {
 export function clickPanel(state, x, y) {
   if (state.screen !== 'playing') return { type: 'ignored' };
   const scene = currentScene(state);
-  const hit = differenceAt(scene, state.found, x, y);
+  const hit = differenceAt(scene, excluded(state), x, y);
   if (hit === -1) {
     state.mistakes += 1;
     state.combo = 0;
@@ -84,14 +125,14 @@ export function clickPanel(state, x, y) {
     label: scene.differences[hit].label,
     order: state.found.length,
   };
-  if (state.found.length === scene.differences.length) finishScene(state);
+  if (state.found.length === activeCount(state)) finishScene(state);
   return event;
 }
 
 /** Spend a hint: pulse one unfound difference. Returns its index or -1. */
 export function useHint(state, rng = Math.random) {
   if (state.screen !== 'playing' || state.hintsLeft <= 0) return -1;
-  const idx = pickHint(currentScene(state), state.found, rng);
+  const idx = pickHint(currentScene(state), excluded(state), rng);
   if (idx === -1) return -1;
   state.hintsLeft -= 1;
   state.hintsUsed += 1;
@@ -124,7 +165,7 @@ export function tick(state, dt) {
 
 export function starRating(state) {
   const scene = currentScene(state);
-  const timeRatio = state.timeLeft / scene.timeLimit;
+  const timeRatio = state.timeLeft / (state.timeLimit || scene.timeLimit);
   let stars = 1;
   if (timeRatio > 0.22 && state.mistakes <= 3) stars = 2;
   if (timeRatio > 0.42 && state.mistakes === 0 && state.hintsUsed === 0) stars = 3;
@@ -139,7 +180,13 @@ function finishScene(state) {
   state.score = base + timeBonus + cleanBonus + hintBonus;
   const stars = starRating(state);
   state.lastBreakdown = { base, timeBonus, cleanBonus, hintBonus, total: state.score, stars };
-  state.stars[state.sceneIndex] = Math.max(state.stars[state.sceneIndex], stars);
-  state.unlocked = Math.max(state.unlocked, Math.min(SCENES.length, state.sceneIndex + 2));
+  if (state.mode === 'daily') {
+    // the daily page is its own record; it neither earns exhibit stars
+    // nor unlocks the route ahead
+    state.dailyCleared = state.daily ? state.daily.dateKey : null;
+  } else {
+    state.stars[state.sceneIndex] = Math.max(state.stars[state.sceneIndex], stars);
+    state.unlocked = Math.max(state.unlocked, Math.min(SCENES.length, state.sceneIndex + 2));
+  }
   state.screen = 'cleared';
 }

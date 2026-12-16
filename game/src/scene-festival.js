@@ -25,8 +25,9 @@ function firework(ctx, x, y, r, color) {
   disc(ctx, x, y, 5, CREAM);
 }
 
-export function paintFestivalStreet(ctx, variant, t) {
+export function paintFestivalStreet(ctx, variant, t, restored) {
   const echo = variant === 1;
+  const ch = (i) => echo && !(restored && restored.has(i));
   void t;
   // festival-night sky with stars, moon and fireworks
   sky(ctx, [[0, '#101736'], [0.45, '#272550'], [0.72, '#4c2f58'], [1, '#6d3a54']], 600);
@@ -36,7 +37,7 @@ export function paintFestivalStreet(ctx, variant, t) {
   disc(ctx, 545, 142, 21, '#2c2a55');
   firework(ctx, 148, 72, 36, '#f2b8c6');
   firework(ctx, 330, 52, 25, '#7fb5c9');
-  if (echo) firework(ctx, 498, 76, 40, '#ffd23f');
+  if (ch(8)) firework(ctx, 498, 76, 40, '#ffd23f');
   // rooftops behind the street: tiled silhouettes, lit windows
   const roofBand = ctx.createLinearGradient(0, 150, 0, 300);
   roofBand.addColorStop(0, '#232c4e');
@@ -74,7 +75,7 @@ export function paintFestivalStreet(ctx, variant, t) {
     }
   }
   // the cat on the left rooftop — gone in the echo
-  if (!echo) cat(ctx, 92, 234, 0.95, '#141824');
+  if (!ch(5)) cat(ctx, 92, 234, 0.95, '#141824');
   // street ground: worn stone with warm light pools
   const ground = ctx.createLinearGradient(0, 452, 0, 600);
   ground.addColorStop(0, '#4a3a52');
@@ -91,22 +92,22 @@ export function paintFestivalStreet(ctx, variant, t) {
   for (const y of [494, 534, 574]) line(ctx, 0, y, 600, y - 8, 'rgba(247,236,210,0.16)', 2);
   for (let i = 0; i < 12; i++) line(ctx, i * 54, 600, i * 54 + 30, 452, 'rgba(247,236,210,0.08)', 2);
   // stalls left, centre and right
-  stall(ctx, 118, 478, 196, echo ? PINE : VERMILION, { glyph: '食', seed: 3 });
+  stall(ctx, 118, 478, 196, ch(1) ? PINE : VERMILION, { glyph: '食', seed: 3 });
   stall(ctx, 482, 478, 196, INDIGO, { glyph: '的', seed: 9, curtain: '#7a3b8f' });
   stall(ctx, 300, 452, 150, '#7a3b8f', { glyph: '飴', seed: 5, curtain: PINE });
   // price signs on the counters
-  sign(ctx, 484, 430, 98, 44, echo ? '¥850' : '¥350', { size: 28 });
+  sign(ctx, 484, 430, 98, 44, ch(2) ? '¥850' : '¥350', { size: 28 });
   sign(ctx, 118, 430, 86, 40, '焼そば', { size: 22 });
   // nobori banners between the stalls (left one flips in the echo)
-  banner(ctx, 188, 456, 252, echo ? INDIGO : VERMILION, echo ? -1 : 1, '祭');
+  banner(ctx, 188, 456, 252, ch(7) ? INDIGO : VERMILION, ch(7) ? -1 : 1, '祭');
   banner(ctx, 404, 450, 226, OCHRE, 1, '市');
   // lantern strings across the street; one goes dark in the echo
   lanternString(ctx, 6, 128, 300, 96, 64, 7, -1, 1);
-  lanternString(ctx, 300, 96, 594, 132, 64, 7, echo ? 3 : -1, 3);
+  lanternString(ctx, 300, 96, 594, 132, 64, 7, ch(6) ? 3 : -1, 3);
   lanternString(ctx, 30, 238, 570, 230, 52, 9, -1, 2);
   // the great lantern over the street centre (repainted in the echo)
   line(ctx, 300, 36, 300, 100, '#2c2a33', 4);
-  lantern(ctx, 300, 148, 47, echo ? '#7fb5c9' : VERMILION, true, '祭');
+  lantern(ctx, 300, 148, 47, ch(0) ? '#7fb5c9' : VERMILION, true, '祭');
   line(ctx, 300, 198, 300, 226, VERMILION, 4);
   poly(ctx, [[291, 226], [309, 226], [300, 250]], OCHRE);
   // crowd in festival dress
@@ -117,7 +118,7 @@ export function paintFestivalStreet(ctx, variant, t) {
   ];
   for (const [x, y, s, c] of crowd) figure(ctx, x, y, s, c, { sash: CREAM });
   // the extra reveller who joins in the echo
-  if (echo) figure(ctx, 228, 540, 0.95, '#e07b2e', { sash: INDIGO });
+  if (ch(3)) figure(ctx, 228, 540, 0.95, '#e07b2e', { sash: INDIGO });
   else crate(ctx, 228, 540, 44, '#7a5230');
   // child with a balloon (colour swapped in the echo)
   figure(ctx, 356, 590, 0.82, VERMILION, { sash: OCHRE });
@@ -127,7 +128,7 @@ export function paintFestivalStreet(ctx, variant, t) {
   ctx.moveTo(368, 550);
   ctx.quadraticCurveTo(360, 534, 356, 542);
   ctx.stroke();
-  const balloon = echo ? '#7fb5c9' : '#f2b8c6';
+  const balloon = ch(9) ? '#7fb5c9' : '#f2b8c6';
   const bg = ctx.createRadialGradient(348, 502, 4, 356, 514, 30);
   bg.addColorStop(0, shade(balloon, 0.5));
   bg.addColorStop(1, shade(balloon, -0.24));
@@ -165,7 +166,7 @@ export function paintFestivalStreet(ctx, variant, t) {
     const a = (i / 12) * Math.PI * 2;
     disc(ctx, 512 + Math.cos(a) * 43, 522 + Math.sin(a) * 43, 3.4, '#2c2a33');
   }
-  if (!echo) {
+  if (!ch(4)) {
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * Math.PI * 2 - Math.PI / 2;
       disc(ctx, 512 + Math.cos(a) * 15, 522 + Math.sin(a) * 15, 11.5, VERMILION);

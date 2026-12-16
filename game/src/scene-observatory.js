@@ -37,8 +37,9 @@ function owl(ctx, x, y, s) {
   line(ctx, x - 14 * s, y + 24 * s, x + 14 * s, y + 24 * s, '#4a3421', 4 * s);
 }
 
-export function paintIslandObservatory(ctx, variant, t) {
+export function paintIslandObservatory(ctx, variant, t, restored) {
   const echo = variant === 1;
+  const ch = (i) => echo && !(restored && restored.has(i));
   void t;
   // deep indigo night, stars, drifting cloud
   sky(ctx, [[0, '#0d1734'], [0.45, '#1d3056'], [0.72, '#33497a'], [1, '#46598a']], 600);
@@ -52,7 +53,7 @@ export function paintIslandObservatory(ctx, variant, t) {
   moonG.addColorStop(0.75, '#f2e3c2');
   moonG.addColorStop(1, '#d9c294');
   disc(ctx, 486, 104, 42, moonG);
-  if (!echo) {
+  if (!ch(0)) {
     disc(ctx, 463, 91, 37, '#16264a');
     ctx.strokeStyle = 'rgba(242,227,194,0.9)';
     ctx.lineWidth = 2.6;
@@ -70,7 +71,7 @@ export function paintIslandObservatory(ctx, variant, t) {
     }
   }
   // comet streaking in — only in the echo
-  if (echo) {
+  if (ch(4)) {
     glow(ctx, 116, 88, 44, '#cfe4ff', 0.55);
     ctx.lineCap = 'round';
     for (const [w, off, a] of [[6, 0, 0.85], [3.4, 10, 0.55], [2.2, -10, 0.45]]) {
@@ -84,7 +85,7 @@ export function paintIslandObservatory(ctx, variant, t) {
     disc(ctx, 116, 88, 9, '#fdf6dd');
   }
   // small balloon drifting over — only in the echo
-  if (echo) {
+  if (ch(11)) {
     const bg = ctx.createRadialGradient(240, 82, 6, 252, 100, 38);
     bg.addColorStop(0, shade(VERMILION, 0.42));
     bg.addColorStop(1, shade(VERMILION, -0.3));
@@ -174,7 +175,7 @@ export function paintIslandObservatory(ctx, variant, t) {
   pine(ctx, 58, 516, 1.22, '#1e4034', { seed: 93 });
   pine(ctx, 548, 504, 1.02, '#1e4034', { seed: 94 });
   pine(ctx, 492, 450, 0.70, '#274b3a', { seed: 95 });
-  if (echo) owl(ctx, 84, 340, 1);
+  if (ch(5)) owl(ctx, 84, 340, 1);
   // clock tower, left: stone shading, spire, glowing clock face
   const towerG = ctx.createLinearGradient(128, 286, 200, 442);
   towerG.addColorStop(0, '#eeddba');
@@ -201,7 +202,7 @@ export function paintIslandObservatory(ctx, variant, t) {
   ctx.fill();
   disc(ctx, 164, 232, 7, VERMILION);
   glow(ctx, 164, 330, 56, '#ffd98a', 0.42);
-  wallClock(ctx, 164, 330, 34, echo ? 9 : 7, echo ? 40 : 5);
+  wallClock(ctx, 164, 330, 34, ch(2) ? 9 : 7, ch(2) ? 40 : 5);
   ctx.fillStyle = '#3a2a1c';
   ctx.beginPath();
   ctx.roundRect(150, 392, 28, 50, [13, 13, 0, 0]);
@@ -210,14 +211,14 @@ export function paintIslandObservatory(ctx, variant, t) {
   label(ctx, '時計', 164, 268, 17, CREAM, 'center', 900);
   // cottage foreground left, roof repainted in the echo; cat on its roof
   house(ctx, 138, 556, 152, 122, {
-    roof: echo ? PINE : VERMILION, wall: '#f0dfba',
+    roof: ch(7) ? PINE : VERMILION, wall: '#f0dfba',
     windows: [2, 1, 2], noren: INDIGO, seed: 96,
   });
   ctx.fillStyle = '#4a3421';
   ctx.fillRect(194, 418, 90, 12);
   ctx.fillStyle = 'rgba(255,255,255,0.22)';
   ctx.fillRect(194, 418, 90, 3.4);
-  if (!echo) cat(ctx, 238, 420, 0.92, '#141824');
+  if (!ch(10)) cat(ctx, 238, 420, 0.92, '#141824');
   else lantern(ctx, 238, 396, 16, '#f2b134', true, '星');
   // observatory drum tower with stone courses and lit portholes
   const drumG = ctx.createLinearGradient(238, 318, 370, 440);
@@ -278,7 +279,7 @@ export function paintIslandObservatory(ctx, variant, t) {
   ctx.quadraticCurveTo(378, 224, 304, 216);
   ctx.stroke();
   // dome slit + brass telescope swung either way
-  const aim = echo ? 1 : -1;
+  const aim = ch(1) ? 1 : -1;
   ctx.fillStyle = '#0e1830';
   ctx.beginPath();
   ctx.moveTo(304 + aim * 6, 324);
@@ -314,7 +315,7 @@ export function paintIslandObservatory(ctx, variant, t) {
   // flag over the dome (flips in the echo)
   line(ctx, 392, 228, 392, 114, '#4a3421', 5);
   disc(ctx, 392, 110, 6, OCHRE);
-  const fdir = echo ? -1 : 1;
+  const fdir = ch(8) ? -1 : 1;
   const flagG = ctx.createLinearGradient(392, 122, 392 + fdir * 52, 154);
   flagG.addColorStop(0, shade(VERMILION, 0.2));
   flagG.addColorStop(1, shade(VERMILION, -0.28));
@@ -329,13 +330,13 @@ export function paintIslandObservatory(ctx, variant, t) {
   // annex with windows that go dark in the echo
   house(ctx, 442, 450, 142, 122, {
     roof: '#3d4a63', wall: '#e8d5a8',
-    windows: [3, 1, echo ? 0 : 3], noren: PINE, seed: 97,
+    windows: [3, 1, ch(9) ? 0 : 3], noren: PINE, seed: 97,
   });
   // altitude sign by the path
   line(ctx, 428, 542, 428, 472, '#4a3421', 6);
-  sign(ctx, 428, 478, 114, 44, echo ? 'ALT 480' : 'ALT 840', { size: 24 });
+  sign(ctx, 428, 478, 114, 44, ch(3) ? 'ALT 480' : 'ALT 840', { size: 24 });
   // path lanterns; the lower right one is dark in the echo
-  stoneLantern(ctx, 524, 584, 1.0, !echo);
+  stoneLantern(ctx, 524, 584, 1.0, !ch(6));
   stoneLantern(ctx, 356, 524, 0.78, true);
   lantern(ctx, 252, 470, 15, '#f2b134', true, '星');
   // astronomer, child with a small telescope, crates, fence

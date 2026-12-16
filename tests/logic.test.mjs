@@ -1,10 +1,16 @@
 // Logic tests for The Woodblock Atlas: run with `node tests/logic.test.mjs`.
 import assert from 'node:assert/strict';
+import { DAILY_CHANGE_COUNT, dailyExhibit, dailySeed } from '../game/src/daily.js';
 import { SCENES, differenceAt, pickHint } from '../game/src/differences.js';
 import {
-  HINT_SCORE_COST, WRONG_CLICK_PENALTY_SECONDS, clickPanel, createGame,
-  remainingCount, startScene, tick, useHint,
+  HINT_SCORE_COST, WRONG_CLICK_PENALTY_SECONDS, activeCount, clickPanel,
+  createGame, remainingCount, startDaily, startScene, tick, useHint,
 } from '../game/src/game-state.js';
+import { paintFestivalStreet } from '../game/src/scene-festival.js';
+import { paintHarborTown } from '../game/src/scene-harbor.js';
+import { paintIslandObservatory } from '../game/src/scene-observatory.js';
+import { paintRiversideVillage } from '../game/src/scene-riverside.js';
+import { paintMountainShrine } from '../game/src/scene-shrine.js';
 
 let passed = 0;
 function check(name, fn) {
@@ -117,6 +123,79 @@ check('combo decays after the window', () => {
   clickPanel(state, d.x, d.y);
   tick(state, 8);
   assert.equal(state.combo, 0);
+});
+
+// Restoration: painting the ECHO with every difference restored must issue
+// exactly the ORIGINAL's drawing calls; restoring one spot moves only it.
+function paintLog(painter, variant, restored) {
+  const log = [];
+  const gradient = () => ({ addColorStop: (...a) => log.push(['stop', ...a]) });
+  const ctx = new Proxy({}, {
+    get: (target, key) => {
+      if (String(key).startsWith('create')) {
+        return (...a) => { log.push([key, ...a]); return gradient(); };
+      }
+      return (...a) => log.push([key, ...a]);
+    },
+    set: (target, key, value) => { log.push(['set', key, String(value)]); return true; },
+  });
+  painter(ctx, variant, 0, restored);
+  return JSON.stringify(log);
+}
+
+check('restoring every difference repaints the echo as the original', () => {
+  const painters = [paintHarborTown, paintMountainShrine, paintFestivalStreet,
+    paintRiversideVillage, paintIslandObservatory];
+  painters.forEach((painter, i) => {
+    const all = new Set(SCENES[i].differences.map((_, d) => d));
+    assert.equal(paintLog(painter, 1, all), paintLog(painter, 0), SCENES[i].id);
+    assert.notEqual(paintLog(painter, 1), paintLog(painter, 0), SCENES[i].id);
+    const one = paintLog(painter, 1, new Set([0]));
+    assert.notEqual(one, paintLog(painter, 1), `${SCENES[i].id} one restored`);
+    assert.notEqual(one, paintLog(painter, 0), `${SCENES[i].id} one restored != original`);
+  });
+});
+
+check('daily exhibit is date-seeded: same day, same page', () => {
+  const a = dailyExhibit('2026-12-16');
+  const b = dailyExhibit('2026-12-16');
+  assert.deepEqual(a, b);
+  assert.equal(a.active.length, DAILY_CHANGE_COUNT);
+  assert.equal(new Set(a.active).size, DAILY_CHANGE_COUNT);
+  for (const i of a.active) {
+    assert.ok(i >= 0 && i < SCENES[a.sceneIndex].differences.length);
+  }
+  assert.notEqual(dailySeed('2026-12-16'), dailySeed('2026-12-17'));
+  const pages = new Set();
+  for (let d = 1; d <= 28; d++) {
+    const page = dailyExhibit(`2026-12-${String(d).padStart(2, '0')}`);
+    pages.add(`${page.sceneIndex}:${page.active.join(',')}`);
+  }
+  assert.ok(pages.size > 20, 'the month must not repeat one page');
+});
+
+check('daily subset plays end to end and keeps its own record', () => {
+  const daily = dailyExhibit('2026-12-16');
+  const state = createGame();
+  startDaily(state, daily);
+  assert.equal(state.mode, 'daily');
+  assert.equal(activeCount(state), DAILY_CHANGE_COUNT);
+  assert.equal(remainingCount(state), DAILY_CHANGE_COUNT);
+  assert.equal(state.timeLeft, daily.timeLimit);
+  const hint = useHint(state, () => 0);
+  assert.ok(daily.active.includes(hint), 'hint must stay inside the subset');
+  for (const i of daily.active) {
+    const d = SCENES[daily.sceneIndex].differences[i];
+    assert.equal(clickPanel(state, d.x, d.y).type, 'found');
+  }
+  assert.equal(state.screen, 'cleared');
+  assert.equal(remainingCount(state), 0);
+  assert.equal(state.dailyCleared, '2026-12-16');
+  assert.deepEqual(state.stars, [0, 0, 0, 0, 0], 'daily earns no exhibit stars');
+  assert.equal(state.unlocked, 1, 'daily unlocks nothing on the route');
+  startScene(state, 0);
+  assert.equal(state.mode, 'exhibit');
+  assert.equal(activeCount(state), SCENES[0].differences.length);
 });
 
 console.log(`\n${passed} tests passed`);

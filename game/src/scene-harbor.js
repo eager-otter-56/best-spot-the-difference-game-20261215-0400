@@ -7,8 +7,9 @@ import {
   lantern, mountains, pine, rocks, shade, sign, sky, water,
 } from './scene-kit.js';
 
-export function paintHarborTown(ctx, variant, t) {
+export function paintHarborTown(ctx, variant, t, restored) {
   const echo = variant === 1;
+  const ch = (i) => echo && !(restored && restored.has(i));
   void t;
   // dusk sky, low sun with halo, layered clouds
   sky(ctx, [[0, '#2e3d66'], [0.30, '#6d4a68'], [0.50, '#c96a4a'], [0.66, '#eda55e'], [0.72, '#f6c67c']], 600);
@@ -22,7 +23,7 @@ export function paintHarborTown(ctx, variant, t) {
   bird(ctx, 208, 96, 0.8, '#2c2a3e');
   bird(ctx, 392, 70, 0.9, '#2c2a3e');
   bird(ctx, 96, 150, 0.7, '#3c3654');
-  if (echo) bird(ctx, 318, 92, 1.2, '#23202f');
+  if (ch(3)) bird(ctx, 318, 92, 1.2, '#23202f');
   // hazed far headland, then the town shore
   mountains(ctx, [[0, 336], [90, 284], [190, 320], [300, 290], [410, 336]], 428, '#4a5878', '#c98a6a');
   const shore = ctx.createLinearGradient(0, 396, 0, 436);
@@ -33,18 +34,18 @@ export function paintHarborTown(ctx, variant, t) {
   // town houses along the shore
   house(ctx, 56, 412, 92, 104, { roof: '#3d4a63', wall: '#e3cfa2', windows: [2, 1, 2], noren: VERMILION, seed: 31 });
   house(ctx, 148, 416, 146, 150, {
-    roof: echo ? PINE : VERMILION, wall: '#f0dfba',
+    roof: ch(1) ? PINE : VERMILION, wall: '#f0dfba',
     windows: [3, 2, 5], noren: INDIGO, seed: 32, sign: 'INN 宿',
   });
   house(ctx, 302, 412, 128, 110, {
     roof: '#3d4a63', wall: '#e8d5a8',
-    windows: [3, 1, echo ? 0 : 3], noren: PINE, seed: 33,
+    windows: [3, 1, ch(5) ? 0 : 3], noren: PINE, seed: 33,
   });
   house(ctx, 392, 408, 80, 86, { roof: '#7a3b2e', wall: '#e3cfa2', windows: [2, 1, 1], seed: 34 });
   // signal flag on the shore pole (flips in the echo)
   line(ctx, 362, 410, 362, 214, '#4a3421', 5);
   disc(ctx, 362, 210, 6, OCHRE);
-  const dir = echo ? -1 : 1;
+  const dir = ch(8) ? -1 : 1;
   const flagG = ctx.createLinearGradient(362, 220, 362 + dir * 48, 248);
   flagG.addColorStop(0, shade(OCHRE, 0.2));
   flagG.addColorStop(1, shade(OCHRE, -0.26));
@@ -64,7 +65,7 @@ export function paintHarborTown(ctx, variant, t) {
   pine(ctx, 420, 398, 0.66, '#2c4a3a', { seed: 43 });
   pine(ctx, 550, 404, 0.76, '#274b3a', { seed: 44 });
   // lighthouse beam first, so the tower stands over it; out in the echo
-  if (!echo) {
+  if (!ch(0)) {
     const beam = ctx.createLinearGradient(462, 118, 96, 216);
     beam.addColorStop(0, 'rgba(255,230,150,0.80)');
     beam.addColorStop(1, 'rgba(255,230,150,0)');
@@ -112,17 +113,17 @@ export function paintHarborTown(ctx, variant, t) {
   ctx.roundRect(450, 294, 24, 46, [11, 11, 0, 0]);
   ctx.fill();
   disc(ctx, 468, 318, 2.6, OCHRE);
-  if (!echo) glow(ctx, 462, 262, 30, '#ffd98a', 0.55);
-  disc(ctx, 462, 262, 9, echo ? '#3a4656' : '#ffe2a0');
+  if (!ch(0)) glow(ctx, 462, 262, 30, '#ffd98a', 0.55);
+  disc(ctx, 462, 262, 9, ch(0) ? '#3a4656' : '#ffe2a0');
   ctx.strokeStyle = '#3a2a1c';
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.arc(462, 262, 9, 0, Math.PI * 2);
   ctx.stroke();
   // lamp room: glass, mullions, gallery rail, cap
-  if (!echo) glow(ctx, 462, 119, 74, '#ffe08a', 0.6);
+  if (!ch(0)) glow(ctx, 462, 119, 74, '#ffe08a', 0.6);
   const lampG = ctx.createRadialGradient(462, 119, 3, 462, 119, 30);
-  if (echo) { lampG.addColorStop(0, '#54626f'); lampG.addColorStop(1, '#2e3a48'); }
+  if (ch(0)) { lampG.addColorStop(0, '#54626f'); lampG.addColorStop(1, '#2e3a48'); }
   else { lampG.addColorStop(0, '#fff6d8'); lampG.addColorStop(0.6, '#ffe08a'); lampG.addColorStop(1, '#f2a93b'); }
   ctx.fillStyle = lampG;
   ctx.fillRect(440, 96, 44, 46);
@@ -154,7 +155,7 @@ export function paintHarborTown(ctx, variant, t) {
     const y = 462 + rng() * 60;
     ellipse(ctx, x, y, 12 + rng() * 22, 4 + rng() * 4, `rgba(238,248,255,${0.24 + rng() * 0.4})`);
   }
-  boat(ctx, 150, 512, 1.04, echo ? PINE : VERMILION, 1);
+  boat(ctx, 150, 512, 1.04, ch(2) ? PINE : VERMILION, 1);
   figure(ctx, 126, 504, 0.60, INDIGO, { hat: true });
   boat(ctx, 318, 554, 0.60, CREAM, -1, '#4a3220');
   boat(ctx, 66, 470, 0.44, '#e8d5a8', 1, '#3d4a63');
@@ -179,7 +180,7 @@ export function paintHarborTown(ctx, variant, t) {
     glow(ctx, x, y - 22, 22, '#ffc46b', 0.5);
   };
   buoy(282, 488);
-  if (echo) buoy(408, 516);
+  if (ch(6)) buoy(408, 516);
   // pier deck with planks, posts and rope
   const pier = ctx.createLinearGradient(372, 452, 600, 600);
   pier.addColorStop(0, '#7d5a36');
@@ -210,9 +211,9 @@ export function paintHarborTown(ctx, variant, t) {
   ctx.stroke();
   // pier sign, lantern, crates, barrels, figures
   line(ctx, 522, 488, 522, 404, '#4a3421', 6);
-  sign(ctx, 522, 428, 98, 46, echo ? 'PIER 4' : 'PIER 9', { size: 26 });
+  sign(ctx, 522, 428, 98, 46, ch(4) ? 'PIER 4' : 'PIER 9', { size: 26 });
   lantern(ctx, 466, 452, 17, '#f2b134', true, '港');
-  const crateColor = echo ? PINE : '#b98a4e';
+  const crateColor = ch(7) ? PINE : '#b98a4e';
   crate(ctx, 500, 568, 52, crateColor);
   crate(ctx, 548, 568, 52, crateColor);
   crate(ctx, 524, 518, 46, crateColor);
